@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>孙语晨 / Yuchen Sun — 视觉叙事者</title>
+<meta name="description" content="孙语晨 Yuchen Sun — 干活踏实、能干实事、认真干事。">
+
+<!--
+═══════════════════════════════════════════════════════════════════
+  👋 小白也能改：这份文件怎么看、怎么改
+
+  📁 文件夹结构（请保持这个结构，不要把 assets 拆出去）
+     作品集/
+     ├── index.html        ← 就是你现在看的这个文件
+     └── assets/
+         ├── hero.jpg      ← 首页大图（主视觉）
+         ├── reel.mp4      ← 首页播放的 Showreel 视频（现在是占位视频）
+         ├── film-indebted-full.mp4     ← 旧本地全片（已改用 B 站嵌入，部署时不用传）
+         ├── vr-under-memory-full.mp4   ← VR 作品《Under the Memory》全程 12′54″（网页压缩版）
+         ├── vr-under-memory-poster.jpg ← VR 作品封面（标题画面）
+         ├── film-indebted-still.jpg    ← 达芬奇调色后的一帧（卡片封面 + 详情海报）
+         ├── work-qianchuan.mp4         ← 千川竖屏片子（在「作品 02」详情里播放）
+         ├── work-qianchuan-poster.jpg  ← 这条片子的封面图（没播放时显示）
+         ├── work-01.jpg   ← 旧封面（已换成调色帧 film-indebted-still.jpg，可删）
+         ├── work-02.jpg   ← 作品卡片 2 的封面（千川素材）
+         ├── li-cover.jpg / li-kling-*.mp4 ← AI 影像《粒》封面、两个可灵测试镜头
+         └── li-char-*.jpg / li-environment.jpg / li-sucker.jpg ←《粒》设定图与场景图
+
+  🧭 页面结构（改内容照着这个位置找）
+     首页 Hero → 关于我 → 作品展示（02）
+        · 3 张卡片：点任意一张，打开它的详情层（视频可在详情里直接播放）
+        · 详情层在文件底部 <div class="sheet" id="case-...">，和卡片的
+          data-case 一一对应；改详情就改那里
+
+  ✅ 引用本地图片的唯一正确写法：
+     <img src="assets/hero.jpg" alt="主视觉">
+
+     · 用「相对路径」，别以 / 开头，也别写成 file:///Users/xxx
+     · assets 文件夹必须和 index.html 放在同一层（同一个文件夹里）
+     · 图片文件名只用英文 + 数字，不要中文、不要空格
+     · 区分大小写：Hero.jpg 和 hero.jpg 是两个不同的文件
+     · 换图最省事的做法：直接把新图命名为 hero.jpg，覆盖进 assets 里，
+       代码一个字都不用动
+
+  🔍 在文件里搜「★」就能跳到我给你标好的每一个待替换位置
+═══════════════════════════════════════════════════════════════════
+-->
+
+<style>
+/* ============================================================
+   00 · 设计变量（想整体换色调，改这里就够了）
+   ============================================================ */
+:root{
+  --bg:        #111111;                    /* 背景色：深灰黑 */
+  --surface:   #171718;                    /* 卡片底色 */
+  --text:      #f3f3f5;                    /* 主文字：近白 */
+  --text-soft: #cfcfd4;                    /* 次级文字 */
+  --muted:     #8e8e93;                    /* 辅助文字：中灰 */
+  --line:      rgba(255,255,255,0.09);     /* 细分割线 */
+  --accent:    #c8a86b;                    /* 强调色：低调暗金（想换冷色改成 #6fa8ff） */
+  --radius:    22px;                       /* 图片圆角 */
+  --pad:       clamp(22px, 6vw, 88px);     /* 左右留白 */
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+          Helvetica, "Microsoft YaHei", Arial, sans-serif;
+}
+
+/* ============================================================
+   01 · 基础重置与排版
+   ============================================================ */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+
+html{
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-weight:400;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+
+img{ display:block; max-width:100%; }
+a{ color:inherit; text-decoration:none; }
+
+/* 胶片颗粒质感（一层极淡的噪点，让纯黑不死板；不想要就删掉这一段） */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 页面内容容器：控制整体最大宽度，保证大屏不散、手机不挤 */
+.wrap{
+  width:100%;
+  max-width:1220px;
+  margin:0 auto;
+  padding-left:var(--pad);
+  padding-right:var(--pad);
+  position:relative;
+  z-index:2;
+}
+
+/* ============================================================
+   02 · 顶部导航
+   ============================================================ */
+.nav{
+  position:fixed;
+  top:0; left:0; right:0;
+  z-index:10;
+  height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 var(--pad);
+  background:rgba(17,17,17,.66);
+  -webkit-backdrop-filter:saturate(160%) blur(18px);
+  backdrop-filter:saturate(160%) blur(18px);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s ease, background .4s ease;
+}
+.nav.is-scrolled{
+  border-bottom-color:var(--line);
+  background:rgba(17,17,17,.86);
+}
+
+.brand{
+  font-size:.95rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--text);
+}
+.brand b{ font-weight:600; }
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:clamp(16px, 2.6vw, 34px);
+}
+.nav-links a{
+  font-size:.74rem;
+  letter-spacing:.2em;
+  color:var(--muted);
+  padding:6px 0;
+  position:relative;
+  transition:color .3s ease;
+}
+.nav-links a::after{
+  content:"";
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:1px;
+  background:var(--accent);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .4s cubic-bezier(.2,.7,.2,1);
+}
+.nav-links a:hover{ color:var(--text); }
+.nav-links a:hover::after{ transform:scaleX(1); }
+
+/* ============================================================
+   03 · Section 1：首页 Hero
+   ============================================================ */
+.hero{
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding-top:120px;
+  padding-bottom:clamp(56px, 9vh, 120px);
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:14px;
+  font-size:.7rem;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:clamp(22px, 4vh, 40px);
+}
+.eyebrow::before{
+  content:"";
+  width:28px;
+  height:1px;
+  background:var(--accent);
+}
+
+/* ★ 想改名字字号：调这里的 clamp(最小, 随屏幕变化, 最大) */
+.hero h1{
+  font-size:clamp(2.9rem, 8.4vw, 6.4rem);
+  font-weight:500;
+  letter-spacing:-.03em;
+  line-height:1.02;
+}
+.hero h1 .en{
+  display:block;
+  margin-top:clamp(14px, 2.2vh, 24px);
+  font-size:clamp(.9rem, 1.7vw, 1.28rem);
+  font-weight:400;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.hero-tagline{
+  max-width:640px;
+  margin-top:clamp(26px, 4vh, 46px);
+  font-size:clamp(1rem, 1.35vw, 1.14rem);
+  line-height:1.95;
+  color:var(--text-soft);
+}
+.hero-tagline em{
+  font-style:normal;
+  color:var(--text);
+  border-bottom:1px solid rgba(200,168,107,.5);
+  padding-bottom:2px;
+}
+
+/* 首页个人小图组 */
+.hero-gallery{
+  margin-top:clamp(36px, 6vh, 72px);
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:clamp(10px, 1.6vw, 18px);
+}
+.hg-item{
+  margin:0;
+  border-radius:var(--radius);
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--surface);
+  aspect-ratio:4 / 5;
+}
+.hg-item img,
+.hg-item video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.hg-portrait{ aspect-ratio:1 / 1; }
+
+.hero-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-top:14px;
+  font-size:.72rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ============================================================
+   04 · 通用区块（Section 2/4/5 都用这套骨架）
+   ============================================================ */
+.section{
+  padding-top:clamp(72px, 11vh, 150px);
+  padding-bottom:clamp(72px, 11vh, 150px);
+  border-top:1px solid var(--line);
+}
+
+.sec-head{
+  display:flex;
+  align-items:baseline;
+  gap:18px;
+  margin-bottom:clamp(28px, 5vh, 62px);
+}
+.sec-num{
+  font-size:.7rem;
+  letter-spacing:.26em;
+  color:var(--accent);
+  white-space:nowrap;
+}
+.sec-title{
+  font-size:clamp(1.5rem, 3vw, 2.4rem);
+  font-weight:500;
+  letter-spacing:-.015em;
+  line-height:1.2;
+}
+
+/* ============================================================
+   05 · Section 2：关于我
+   ============================================================ */
+.about-body{
+  max-width:800px;
+  display:grid;
+  gap:clamp(18px, 2.6vh, 30px);
+}
+.about-body p{
+  font-size:clamp(1rem, 1.28vw, 1.1rem);
+  line-height:2.05;
+  color:var(--text-soft);
+  text-align:justify;
+}
+/* 第一句稍微突出一点，作为开场 */
+.about-body p:first-child{
+  color:var(--text);
+  font-size:clamp(1.08rem, 1.5vw, 1.28rem);
+}
+
+/* 三格小档案（信息都取自上面的文案，想改直接改文字） */
+.about-facts{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:clamp(16px, 2.4vw, 32px);
+  max-width:800px;
+  margin-top:clamp(38px, 6vh, 66px);
+}
+.fact{
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.fact dt{
+  font-size:.68rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.fact dd{
+  font-size:.95rem;
+  line-height:1.7;
+  color:var(--text);
+}
+
+/* ============================================================
+   06 · Section 3：作品展示（3 张卡 + 详情层）
+   ============================================================ */
+.portfolio-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:clamp(20px, 2.6vw, 34px);
+}
+
+.card{
+  display:flex;
+  flex-direction:column;
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:0 24px 60px -46px #000;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1), border-color .5s ease, box-shadow .5s ease;
+}
+.card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(255,255,255,.18);
+  box-shadow:0 36px 70px -40px #000;
+}
+
+.card-media{
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:4 / 3;
+  background:#0c0c0c;
+}
+.card-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .8s cubic-bezier(.2,.7,.2,1), opacity .6s ease;
+  opacity:.92;
+}
+.card:hover .card-media img{ transform:scale(1.05); opacity:1; }
+
+/* 作品卡片里如果放的是视频（<video>），样式跟图片一致 */
+.card-media video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#000;
+}
+
+.card-index{
+  position:absolute;
+  top:14px; left:16px;
+  font-size:.66rem;
+  letter-spacing:.24em;
+  color:rgba(255,255,255,.55);
+  background:rgba(0,0,0,.35);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  padding:5px 9px;
+  border-radius:999px;
+}
+
+.card-body{
+  padding:clamp(18px, 2vw, 26px);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.card-title{
+  font-size:1.02rem;
+  font-weight:500;
+  letter-spacing:-.005em;
+  color:var(--text);
+}
+.card-desc{
+  font-size:.84rem;
+  line-height:1.75;
+  color:var(--muted);
+}
+.card-arrow{
+  margin-top:6px;
+  font-size:.7rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  transition:color .4s ease;
+}
+.card:hover .card-arrow{ color:var(--accent); }
+
+.case-label{
+  font-size:.66rem;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:clamp(16px, 2.2vh, 24px);
+}
+
+/* 分镜表：左边时间码，右边小标题 + 台词 + 画面备注 */
+.board-row{
+  display:grid;
+  grid-template-columns:clamp(64px, 7vw, 92px) minmax(0, 1fr);
+  gap:clamp(12px, 2vw, 26px);
+  padding:clamp(16px, 2.2vh, 22px) 0;
+  border-top:1px solid var(--line);
+}
+.board-row:first-child{ border-top:0; padding-top:0; }
+.board-row:last-child{ padding-bottom:0; }
+
+.board-time{
+  font-size:.7rem;
+  letter-spacing:.04em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.board-title{
+  font-size:.84rem;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:var(--text);
+  margin-bottom:8px;
+}
+.board-line{
+  max-width:760px;            /* 一行别太长，读起来更舒服 */
+  font-size:.93rem;
+  line-height:1.9;
+  color:var(--text-soft);
+}
+.board-meta{
+  max-width:760px;
+  margin-top:9px;
+  font-size:.75rem;
+  line-height:1.8;
+  color:var(--muted);
+}
+
+/* 下半部分：左边数据、右边拍摄逻辑 */
+.case-two{
+  display:grid;
+  grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr);
+  gap:clamp(26px, 4vw, 60px);
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:clamp(12px, 1.6vw, 20px);
+  margin-bottom:clamp(16px, 2.4vh, 22px);
+}
+.metric{ padding-top:12px; border-top:1px solid var(--line); }
+.metric dt{
+  font-size:.64rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.metric dd{
+  font-size:clamp(1.05rem, 1.6vw, 1.35rem);
+  font-weight:500;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.case-note{
+  font-size:.86rem;
+  line-height:1.9;
+  color:var(--text-soft);
+}
+
+/* 拍摄逻辑：每行一个小圆点 + 一句判断 */
+.logic-list{ display:grid; gap:11px; }
+.logic-list li{
+  position:relative;
+  padding-left:16px;
+  font-size:.86rem;
+  line-height:1.85;
+  color:var(--text-soft);
+}
+.logic-list li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:11px;
+  width:6px;
+  height:1px;
+  background:var(--accent);
+  opacity:.75;
+}
+.logic-list b{ color:var(--text); font-weight:500; }
+
+/* 卡片上的小分类标签 */
+.card-kicker{
+  font-size:.63rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:8px;
+}
+
+/* 卡片可点击：手型光标 + 键盘焦点描边 */
+.card[data-case]{ cursor:pointer; }
+.card[data-case]:focus-visible{
+  outline:1px solid var(--accent);
+  outline-offset:4px;
+}
+
+/* 网格下面那行小提示 */
+.grid-hint{
+  margin-top:clamp(20px, 3vw, 32px);
+  font-size:.72rem;
+  letter-spacing:.16em;
+  color:var(--muted);
+}
+
+/* 三格档案里的小字补充 */
+.fact-sub{
+  display:inline-block;
+  margin-top:8px;
+  font-size:.72rem;
+  letter-spacing:.02em;
+  color:var(--muted);
+  opacity:.8;
+}
+
+/* ============================================================
+   07 · Section 4：技能与经历（胶囊标签 + 经历时间线）
+   ============================================================ */
+/* 经历时间线：左边时间，右边职位 / 单位 / 一句话说明 */
+.exp{
+  max-width:900px;
+  margin-top:clamp(34px, 5vw, 60px);
+}
+.exp-label{
+  font-size:.66rem;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:clamp(14px, 2vh, 20px);
+}
+.exp-row{
+  display:grid;
+  grid-template-columns:clamp(110px, 13vw, 156px) minmax(0, 1fr);
+  gap:clamp(14px, 2.6vw, 36px);
+  padding:clamp(16px, 2.2vh, 22px) 0;
+  border-top:1px solid var(--line);
+}
+.exp-time{
+  font-size:.73rem;
+  letter-spacing:.04em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.exp-role{
+  font-size:.94rem;
+  font-weight:500;
+  color:var(--text);
+}
+.exp-org{
+  margin-top:6px;
+  font-size:.78rem;
+  letter-spacing:.03em;
+  color:var(--accent);
+  opacity:.9;
+}
+.exp-note{
+  margin-top:8px;
+  font-size:.84rem;
+  line-height:1.85;
+  color:var(--muted);
+}
+
+.tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:clamp(10px, 1.4vw, 16px);
+  max-width:900px;
+}
+.tag{
+  padding:clamp(10px,1.2vw,14px) clamp(18px,2.2vw,26px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;
+  font-size:clamp(.85rem,1vw,.95rem);
+  letter-spacing:.02em;
+  color:var(--text-soft);
+  background:rgba(255,255,255,.02);
+  transition:color .35s ease, border-color .35s ease, background .35s ease, transform .35s ease;
+}
+.tag:hover{
+  color:var(--accent);
+  border-color:rgba(200,168,107,.5);
+  background:rgba(200,168,107,.07);
+  transform:translateY(-2px);
+}
+
+/* ============================================================
+   08 · Section 5：联系方式
+   ============================================================ */
+.contact-lead{
+  font-size:.74rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:clamp(18px, 3vh, 28px);
+}
+
+.contact-mail{
+  display:inline-block;
+  font-size:clamp(1.25rem, 3.6vw, 2.6rem);
+  font-weight:500;
+  letter-spacing:-.015em;
+  color:var(--text);
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,.18);
+  transition:color .4s ease, border-color .4s ease;
+  word-break:break-all;
+}
+.contact-mail:hover{
+  color:var(--accent);
+  border-color:rgba(200,168,107,.7);
+}
+
+.copy-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-left:clamp(12px, 2vw, 22px);
+  padding:9px 16px;
+  font-family:inherit;
+  font-size:.72rem;
+  letter-spacing:.14em;
+  color:var(--muted);
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:999px;
+  cursor:pointer;
+  vertical-align:middle;
+  transition:color .3s ease, border-color .3s ease;
+}
+.copy-btn:hover{ color:var(--text); border-color:rgba(255,255,255,.28); }
+.copy-btn.is-copied{ color:var(--accent); border-color:rgba(200,168,107,.5); }
+
+.contact-note{
+  margin-top:clamp(24px, 4vh, 40px);
+  font-size:.86rem;
+  line-height:1.9;
+  color:var(--muted);
+  max-width:520px;
+}
+
+/* ============================================================
+   08b · VR 沉浸式板块（左封面、右文案）
+   ============================================================ */
+.vr-block{
+  display:grid;
+  grid-template-columns:minmax(0, 1.42fr) minmax(0, .92fr);
+  gap:clamp(20px, 3vw, 44px);
+  align-items:center;
+}
+
+.vr-media{
+  position:relative;
+  display:block;
+  width:100%;
+  margin:0;
+  padding:0;
+  aspect-ratio:16 / 9;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:#000;
+  box-shadow:0 40px 90px -52px #000;
+}
+.vr-media img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:.94;
+  transition:opacity .6s ease, transform .9s cubic-bezier(.2,.7,.2,1);
+}
+.vr-media:hover img{ opacity:1; }
+.vr-media video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* 封面左下角的时长小标签 */
+.vr-chip{
+  position:absolute;
+  left:clamp(14px, 2vw, 20px);
+  bottom:clamp(14px, 2vw, 20px);
+  z-index:2;
+  padding:6px 12px;
+  font-size:.66rem;
+  letter-spacing:.1em;
+  color:rgba(255,255,255,.82);
+  background:rgba(10,10,11,.62);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;
+  backdrop-filter:blur(6px);
+}
+
+/* View Case：细边胶囊，悬停变暗金 */
+.vr-cta{ margin-top:clamp(24px, 3.4vh, 34px); }
+.case-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:13px 26px;
+  font-size:.8rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--text);
+  background:transparent;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;
+  cursor:pointer;
+  transition:border-color .4s ease, color .4s ease, background .4s ease, transform .4s ease;
+}
+.case-btn:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:rgba(200,168,107,.06);
+  transform:translateY(-2px);
+}
+.case-btn:focus-visible{
+  outline:1px solid var(--accent);
+  outline-offset:3px;
+}
+.case-arrow{ transition:transform .4s ease; }
+.case-btn:hover .case-arrow{ transform:translateX(4px); }
+
+.vr-info{ max-width:440px; }
+.vr-kicker{
+  font-size:.66rem;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.vr-title{
+  margin-top:12px;
+  font-size:clamp(1.3rem, 2.4vw, 1.9rem);
+  font-weight:500;
+  letter-spacing:-.01em;
+}
+.vr-desc{
+  margin-top:clamp(14px, 2vh, 20px);
+  font-size:.92rem;
+  line-height:1.95;
+  color:var(--text-soft);
+}
+/* 我负责什么：三条竖排小行 */
+.vr-roles{
+  display:grid;
+  gap:12px;
+  margin:clamp(22px,3vw,30px) 0 clamp(22px,3vw,30px);
+  padding-top:clamp(20px,2.6vw,26px);
+  border-top:1px solid var(--line);
+}
+.vr-role{
+  display:grid;
+  grid-template-columns:clamp(40px,5vw,52px) minmax(0,1fr);
+  gap:clamp(10px,1.6vw,18px);
+  align-items:start;
+}
+.vr-role p{
+  margin:0;
+  font-size:.86rem;
+  line-height:1.8;
+  color:var(--text-soft);
+}
+
+.vr-points{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:clamp(16px, 2.4vh, 24px);
+}
+.vr-points span{
+  font-size:.72rem;
+  letter-spacing:.06em;
+  color:var(--muted);
+  padding:7px 14px;
+  border:1px solid var(--line);
+  border-radius:999px;
+}
+.vr-hint{
+  margin-top:14px;
+  font-size:.72rem;
+  letter-spacing:.14em;
+  color:var(--muted);
+}
+
+/* 同组第二个作品块与上一块的间距 */
+.vr-block + .vr-block{ margin-top:clamp(44px, 7vh, 72px); }
+
+/* 文字游戏配图：分支结构图，完整显示不裁剪 */
+.tw-media{
+  aspect-ratio:4 / 3;
+  background:#dfe7f1;
+}
+.tw-media img{
+  object-fit:contain;
+  opacity:1;
+}
+.tw-title-en{
+  margin-left:10px;
+  font-size:.62em;
+  letter-spacing:.18em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+/* ============================================================
+   09 · 作品详情页（点卡片后全屏打开的那一层）
+   ============================================================ */
+.sheet{
+  position:fixed;
+  inset:0;
+  z-index:70;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:clamp(52px, 8vh, 92px) clamp(14px, 4vw, 44px) clamp(40px, 8vh, 80px);
+  background:rgba(8,8,9,.96);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .4s ease, visibility .4s ease;
+}
+.sheet.is-open{ opacity:1; visibility:visible; }
+
+.sheet-panel{
+  width:min(1040px, 100%);
+  margin:0 auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:0 60px 140px -60px #000;
+}
+
+/* 返回作品列表：固定左上角，滚动时也一直在 */
+.sheet-back{
+  position:fixed;
+  top:16px;
+  left:clamp(14px, 4vw, 44px);
+  z-index:72;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 20px;
+  font-family:inherit;
+  font-size:.76rem;
+  letter-spacing:.1em;
+  color:var(--text);
+  background:rgba(20,20,22,.92);
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;
+  cursor:pointer;
+  box-shadow:0 14px 34px -18px #000;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  transition:color .3s ease, border-color .3s ease, background .3s ease;
+}
+.sheet-back:hover{
+  color:var(--accent);
+  border-color:rgba(200,168,107,.7);
+  background:rgba(26,26,28,.96);
+}
+.sheet-back:focus-visible{ outline:1px solid var(--accent); outline-offset:3px; }
+.back-arrow{ font-size:.9rem; line-height:1; color:var(--accent); }
+.sheet-back:hover .back-arrow{ color:var(--accent); }
+
+/* 详情底部的同一个返回按钮（滚到底也能回） */
+.sheet-foot{
+  display:flex;
+  justify-content:center;
+  padding:clamp(26px, 3vw, 40px) 0 4px;
+  border-top:1px solid var(--line);
+  margin-top:clamp(26px, 4vw, 40px);
+}
+.sheet-back--inline{
+  position:static;
+  top:auto; left:auto;
+  z-index:auto;
+  box-shadow:none;
+}
+
+/* 竖图封面在 4:3 卡片里取上部，别把脸裁掉 */
+.card-media--top img{ object-position:center top; }
+
+/* 详情顶部的大画面：横屏片子铺满，竖屏片子居中留黑边 */
+.sheet-media{ background:#000; }
+.sheet-media img{ display:block; width:100%; }
+.sheet-media video{
+  display:block;
+  width:100%;
+  max-height:74svh;
+  background:#000;
+}
+.sheet-media iframe{
+  display:block;
+  width:100%;
+  aspect-ratio:16 / 9;
+  border:0;
+  background:#000;
+}
+.sheet-media--vertical{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(16px, 3vw, 32px);
+}
+.sheet-media--vertical video{
+  width:auto;
+  height:min(62svh, 600px);
+  max-width:100%;
+  border-radius:14px;
+}
+
+.sheet-body{ padding:clamp(22px, 3.2vw, 42px); }
+
+.sheet-kicker{
+  font-size:.65rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.sheet-title{
+  margin-top:10px;
+  font-size:clamp(1.35rem, 2.6vw, 2rem);
+  font-weight:500;
+  letter-spacing:-.015em;
+  line-height:1.35;
+}
+.sheet-credit{
+  margin-top:10px;
+  font-size:.76rem;
+  letter-spacing:.04em;
+  color:var(--muted);
+}
+.sheet-desc{
+  margin-top:clamp(16px, 2.4vh, 22px);
+  max-width:720px;
+  font-size:.93rem;
+  line-height:1.95;
+  color:var(--text-soft);
+}
+.sheet-points{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:clamp(16px, 2.4vh, 22px);
+}
+.sheet-points span{
+  font-size:.72rem;
+  letter-spacing:.06em;
+  color:var(--muted);
+  padding:7px 14px;
+  border:1px solid var(--line);
+  border-radius:999px;
+}
+
+/* 洞里截的静帧：两列小图，图注在下面 */
+.stills{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:clamp(10px, 1.4vw, 16px);
+  margin-top:clamp(22px, 3vw, 30px);
+}
+.still{ margin:0; }
+.still img{
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:10px;
+  display:block;
+  filter:saturate(.96) contrast(1.02);
+}
+.still figcaption{
+  margin-top:8px;
+  font-size:.72rem;
+  letter-spacing:.06em;
+  color:var(--muted);
+}
+
+@media (max-width:640px){
+  .stills{ grid-template-columns:1fr; }
+}
+
+/* 创作手记：左边一个小标签，右边一段话 */
+.ref-list{ display:grid; gap:clamp(16px, 2.2vh, 22px); }
+.ref-row{
+  display:grid;
+  grid-template-columns:clamp(48px, 6vw, 64px) minmax(0, 1fr);
+  gap:clamp(12px, 2vw, 26px);
+  align-items:start;
+}
+.ref-tag{
+  font-size:.7rem;
+  letter-spacing:.14em;
+  color:var(--accent);
+  padding-top:2px;
+}
+.ref-line{
+  font-size:.91rem;
+  line-height:1.95;
+  color:var(--text-soft);
+}
+
+/* 详情里的第二段（分镜 / 数据） */
+.sheet-sub{
+  margin-top:clamp(26px, 4vw, 40px);
+  padding-top:clamp(22px, 3vw, 34px);
+  border-top:1px solid var(--line);
+}
+
+/* ============================================================
+   10 · 视频弹窗（点首页播放按钮时出现的全屏播放器）
+   ============================================================ */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(18px, 5vw, 56px);
+  background:rgba(8,8,9,.94);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .4s ease, visibility .4s ease;
+}
+.modal.is-open{ opacity:1; visibility:visible; }
+
+.modal-inner{
+  position:relative;
+  width:min(1040px, 100%);
+}
+
+/* 视频本体：圆角 + 微弱外发光，和整站的图片风格一致 */
+.modal-video{
+  display:block;
+  width:100%;
+  max-height:78svh;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.12);
+  background:#000;
+  box-shadow:0 50px 120px -50px #000;
+}
+
+.modal-close{
+  position:absolute;
+  right:0;
+  top:-42px;
+  padding:6px 0;
+  font-family:inherit;
+  font-size:.7rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  background:none;
+  border:0;
+  cursor:pointer;
+  transition:color .3s ease;
+}
+.modal-close:hover{ color:var(--text); }
+
+@media (max-width: 820px){
+  .modal-close{ top:-34px; }
+}
+
+/* ============================================================
+   11 · 页脚
+   ============================================================ */
+.footer{
+  border-top:1px solid var(--line);
+  padding:clamp(28px,4vh,44px) 0 clamp(34px,5vh,54px);
+}
+.footer .wrap{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  font-size:.72rem;
+  letter-spacing:.14em;
+  color:var(--muted);
+}
+.to-top{
+  text-transform:uppercase;
+  transition:color .3s ease;
+}
+.to-top:hover{ color:var(--accent); }
+
+/* ============================================================
+   12 · 入场动画（轻微上浮淡入；手机/无障碍设置下自动关闭）
+   ============================================================ */
+.reveal{
+  opacity:0;
+  transform:translateY(20px);
+  transition:opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1);
+}
+.reveal.is-in{
+  opacity:1;
+  transform:none;
+}
+
+/* ============================================================
+   12 · 响应式：手机端
+   ============================================================ */
+@media (max-width: 820px){
+  /* 手机上中文两端对齐容易拉出大空隙，改成左对齐更自然 */
+  .about-body p{ text-align:left; }
+
+  /* 精选条在手机上改成上下排列，竖屏视频居中 */
+  .vr-block{ grid-template-columns:1fr; gap:20px; }
+  .vr-info{ max-width:none; }
+  .exp-row{ grid-template-columns:1fr; gap:8px; }
+  .sheet{ padding:60px 14px 40px; }
+  .sheet-back{ top:12px; left:14px; padding:10px 16px; font-size:.72rem; }
+  .sheet-media--vertical{ padding:14px; }
+  .sheet-media--vertical video{ height:min(56svh, 440px); }
+  .sheet-media video{ max-height:56svh; }
+
+  /* 手机上分镜表改成上下排（时间码在上），台词才有整行宽度 */
+  .board-row{ grid-template-columns:1fr; gap:6px; }
+  .board-time{ margin-bottom:4px; }
+  .case-two{ grid-template-columns:1fr; gap:26px; }
+
+  .hero{
+    min-height:auto;
+    padding-top:104px;
+    padding-bottom:64px;
+  }
+  .hero h1{ font-size:clamp(2.5rem, 12vw, 3.6rem); }
+  .hero-tagline{ font-size:.98rem; line-height:1.9; }
+  .hero-gallery{ grid-template-columns:repeat(2, 1fr); }
+  .hero-meta{ font-size:.64rem; letter-spacing:.1em; }
+
+  .about-facts{ grid-template-columns:1fr; gap:0; }
+  .fact{ margin-bottom:18px; }
+
+  .portfolio-grid{ grid-template-columns:1fr; }
+  .card-body{ padding:18px; }
+
+  .nav{ height:58px; }
+  .nav-links{ gap:16px; }
+  .nav-links a{ font-size:.68rem; letter-spacing:.12em; }
+  .brand{ font-size:.82rem; letter-spacing:.16em; }
+
+  .copy-btn{ margin-left:0; margin-top:16px; }
+  .contact-mail{ font-size:clamp(1.1rem, 6vw, 1.75rem); }
+}
+
+@media (max-width: 420px){
+  .nav{ padding:0 18px; }
+  .nav-links{ gap:12px; }
+  .nav-links a{ font-size:.64rem; letter-spacing:.06em; }
+}
+
+/* 尊重系统的「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .reveal{ opacity:1; transform:none; transition:none; }
+  .card, .card-media img{ transition:none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     顶部导航
+     想加菜单项，复制一行 <a href="#xxx">…</a> 即可
+     ============================================================ -->
+<nav class="nav" id="nav">
+  <a class="brand" href="#top"><b>YS</b> · 孙语晨</a>
+  <div class="nav-links">
+    <a href="#about">关于</a>
+    <a href="#work">作品</a>
+    <a href="#vr">VR</a>
+    <a href="#skills">技能</a>
+    <a href="#contact">联系</a>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- ============================================================
+       Section 1 · 首页 Hero
+       ============================================================ -->
+  <section class="hero wrap">
+
+    <p class="eyebrow">Portfolio 2026 · 视觉叙事</p>
+
+    <!-- ★ 名字：中文名改这里 -->
+    <h1>
+      孙语晨
+      <!-- ★ 英文名/拼音：改这里 -->
+      <span class="en">Yuchen Sun</span>
+    </h1>
+
+    <!-- ★ 一句话身份介绍：改这里的文字
+         想让某个词变成金色下划线，用 <em>词</em> 包起来 -->
+    <p class="hero-tagline">
+      干活不糊弄，能干实事，认真干事，给事就干。
+    </p>
+
+    <!-- 首页个人小图组：证件照 / 两张旅行随拍 / 一条竖屏短片 -->
+    <div class="hero-gallery">
+      <figure class="hg-item hg-portrait">
+        <img src="assets/portrait.jpg" alt="孙语晨证件照">
+      </figure>
+      <figure class="hg-item">
+        <img src="assets/travel-falls.jpg" alt="冰瀑雪山前的随拍">
+      </figure>
+      <figure class="hg-item">
+        <img src="assets/travel-london.jpg" alt="伦敦圣诞季街头夜景">
+      </figure>
+      <figure class="hg-item hg-video">
+        <video src="assets/hero-clip.mp4" controls playsinline preload="metadata"></video>
+      </figure>
+    </div>
+
+    <div class="hero-meta">
+      <span>Portfolio 2026</span>
+      <span>Bristol · MSc Immersive Arts</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Section 2 · 关于我
+       ============================================================ -->
+  <section class="section" id="about">
+    <div class="wrap">
+
+      <div class="sec-head reveal">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">关于我</h2>
+      </div>
+
+      <!-- ★ 下面四段就是你的自我介绍，逐段替换文字即可。
+           想让段落更短/更长，直接增删 <p>…</p> -->
+      <div class="about-body reveal">
+        <p>我是孙语晨，布里斯托大学沉浸式艺术（VR / AR）硕士在读，本科是河北大学与英国中央兰开夏大学的戏剧影视文学双学士，一等学位毕业。</p>
+        <p>DaVinci Resolve 18 调色与剪辑双认证，GPA 88.53/100。我相信再花哨的形式，底下都得站得住视听语言。</p>
+        <p>在河北沙璟文化传媒跟组 3 部 CCTV 农业专题片，做摄影、后期与编导助理；也在惠买集团内容营销部写过视频号访谈广告脚本、配合置景布光和现场拍摄。纪实节目的质感和短视频的平台节奏，我两边都跑过。</p>
+        <p>现在做 VR / AR 交互、场景与空间音频，把 AIGC 接进内容流程。干活不糊弄，能干实事，认真干事，给事就干。</p>
+      </div>
+
+      <!-- ★ 三格小档案：标题在 dt，内容在 dd -->
+      <dl class="about-facts reveal">
+        <div class="fact">
+          <dt>Education</dt>
+          <dd>布里斯托大学<br>沉浸式艺术（VR / AR）硕士<br><span class="fact-sub">河北大学 × 中央兰开夏 · 戏剧影视文学 双学士</span></dd>
+        </div>
+        <div class="fact">
+          <dt>Certified</dt>
+          <dd>DaVinci Resolve 18<br>调色 / 剪辑 双认证<br><span class="fact-sub">一等学位 · GPA 88.53/100</span></dd>
+        </div>
+        <div class="fact">
+          <dt>Experience</dt>
+          <dd>沙璟传媒 · 惠买集团 · 中地种业<br>实习与兼职<br><span class="fact-sub">2021 起 · 三段经历</span></dd>
+        </div>
+      </dl>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Section 3 · 作品展示（3 张卡，点任意一张打开详情）
+       ★ 卡片封面、标题、一句话简介在这块改
+       ★ 点开后的详情在页面底部 <div class="sheet"> 里，改那里就是改详情
+       ★ 想加第 4 个作品：复制一张卡 + 一个 sheet，
+         把卡片上的 data-case 和 sheet 上的 id 改成同一个名字（比如 case-04）
+       ============================================================ -->
+  <section class="section" id="work">
+    <div class="wrap">
+
+      <div class="sec-head reveal">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">作品展示</h2>
+      </div>
+
+      <div class="portfolio-grid">
+
+        <!-- ───────── 作品 01：短片《INDEBTED》───────── -->
+        <article class="card reveal" data-case="case-film" role="button" tabindex="0">
+          <div class="card-media">
+            <span class="card-index">01</span>
+            <!-- ★ 封面图：达芬奇调色后的一帧（assets/film-indebted-still.jpg） -->
+            <img src="assets/film-indebted-still.jpg" alt="短片《INDEBTED》调色后画面">
+          </div>
+          <div class="card-body">
+            <p class="card-kicker">Short Film · 2026</p>
+            <h3 class="card-title">《INDEBTED》</h3>
+            <p class="card-desc">自编自导自剪、达芬奇完成全片调色的短片，点开可看全片。</p>
+            <span class="card-arrow">View Case →</span>
+          </div>
+        </article>
+
+        <!-- ───────── 作品 02：千川投放素材 ───────── -->
+        <article class="card reveal" data-case="case-qianchuan" role="button" tabindex="0">
+          <div class="card-media card-media--top">
+            <span class="card-index">02</span>
+            <!-- ★ 封面图：assets/work-qianchuan-cover.jpg（竖图，这里显示画面上半部分） -->
+            <img src="assets/work-qianchuan-cover.jpg" alt="千川投放素材封面">
+          </div>
+          <div class="card-body">
+            <p class="card-kicker">千川投放 · 2026</p>
+            <h3 class="card-title">耳机口播带货 · 30″</h3>
+            <p class="card-desc">脚本我写、画面 AIGC 生成，砸盒开局 + 计算器算账的信息流素材。</p>
+            <span class="card-arrow">View Case →</span>
+          </div>
+        </article>
+
+        <!-- ───────── 作品 03：AI 影像《粒》───────── -->
+        <article class="card reveal" data-case="case-third" role="button" tabindex="0">
+          <div class="card-media">
+            <span class="card-index">03</span>
+            <img src="assets/li-cover.jpg" alt="AI 影像作品《粒》：清理机器人站在破损金属板后">
+          </div>
+          <div class="card-body">
+            <p class="card-kicker">AI · 影像实验 · 2026</p>
+            <h3 class="card-title">《粒》</h3>
+            <p class="card-desc">一台清理机器人在垃圾站里分解垃圾，越清理越接近自己被消耗掉的真相；剧本、角色设定与镜头测试均为本人独立完成，AI 工具只负责生成画面。</p>
+            <span class="card-arrow">View Case →</span>
+          </div>
+        </article>
+
+      </div>
+
+      <p class="grid-hint reveal">点任意一张卡，看完整案例</p>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Section 4 · VR 沉浸式项目（单开一栏）
+       ★ 换封面：覆盖 assets/vr-under-memory-poster.jpg（16:9，1920×1080）
+       ★ 换片子：覆盖 assets/vr-under-memory-full.mp4（H.264 MP4，全程 12′54″）
+       ★ 文案：改下面的标题、简介、标签即可
+       ============================================================ -->
+  <section class="section" id="vr">
+    <div class="wrap">
+
+      <div class="sec-head reveal">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">VR · 沉浸式</h2>
+      </div>
+
+      <div class="vr-block reveal">
+
+        <figure class="vr-media">
+          <img src="assets/vr-under-memory-poster.jpg" alt="VR 作品《Under the Memory》标题画面">
+          <span class="vr-chip">12′54″ · 头显实录</span>
+        </figure>
+
+        <div class="vr-info">
+          <p class="vr-kicker">VR Game · 2026 · Bristol</p>
+          <h3 class="vr-title">《Under the Memory》</h3>
+          <p class="vr-desc">
+            和 oceanX 合作的项目：用高斯泼溅把布里斯托的水下环境重建出来，做成一段第一人称漫游。玩家戴着头显往下潜，
+            从鱼群和珊瑚之间游过一座沉没的城市——那是海平面上升之后的世界，用来和它还完好时的样子做对照。
+          </p>
+
+          <!-- ★ 我负责什么：三条，和详情层里的分工保持一致 -->
+          <div class="vr-roles">
+            <div class="vr-role"><span class="ref-tag">场景</span><p>最后的山洞场景：建模收尾、三盏点光源布光、光照随进度变化的动画</p></div>
+            <div class="vr-role"><span class="ref-tag">交互</span><p>洞穴内的玩家交互，以及会躲避触碰的鱼群与浮游生物</p></div>
+            <div class="vr-role"><span class="ref-tag">声音</span><p>整部作品的全部声音：环境底噪、交互音效、NPC 语音、空间音频</p></div>
+          </div>
+
+          <div class="vr-points">
+            <span>Unity</span>
+            <span>Maya</span>
+            <span>Reaper</span>
+            <span>Gaussian Splatting</span>
+          </div>
+
+          <!-- ★ 案例入口：看全程 + 场景 / 声音拆解 -->
+          <div class="vr-cta">
+            <button class="case-btn" type="button" data-vr-open aria-label="查看《Under the Memory》案例：全程录屏与场景声音拆解">
+              View Case <span class="case-arrow">→</span>
+            </button>
+            <p class="vr-hint">全程 12′54″ · 场景与声音拆解</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ───────── 作品：互动文字游戏《朝闻道》───────── -->
+      <div class="vr-block tw-block reveal">
+
+        <figure class="vr-media tw-media" aria-label="《朝闻道》Twine 分支剧情结构图">
+          <img src="assets/die-for-truth-map.png" alt="《朝闻道》Twine 分支剧情结构图：节点与连线构成的剧情分支网络">
+          <span class="vr-chip">Twine 分支图</span>
+        </figure>
+
+        <div class="vr-info">
+          <p class="vr-kicker">Interactive Fiction · Twine · 2025</p>
+          <h3 class="vr-title">《朝闻道》<span class="tw-title-en">Die for Truth</span></h3>
+          <p class="vr-desc">
+            改编刘慈欣《朝闻道》，用 Twine 搭建互动文本，聚焦科学家在真理与生存之间的抉择；设计 5 个差异化结局与分支变量体系，逐条校验剧情链路，保障分支可回溯、无逻辑漏洞。
+          </p>
+
+          <div class="vr-roles">
+            <div class="vr-role"><span class="ref-tag">叙事</span><p>分支剧情与 5 个差异化结局，关键选择驱动变量走向</p></div>
+            <div class="vr-role"><span class="ref-tag">结构</span><p>逐条校验剧情链路，保障分支可回溯、无逻辑漏洞</p></div>
+            <div class="vr-role"><span class="ref-tag">语言</span><p>中英双语文本，台词与叙事节奏对照校对</p></div>
+          </div>
+
+          <div class="vr-points">
+            <span>Twine</span>
+            <span>Harlowe</span>
+            <span>分支叙事</span>
+            <span>互动文本</span>
+          </div>
+
+          <div class="vr-cta">
+            <a class="case-btn" href="https://visionary-meerkat-c8af8d.netlify.app/" target="_blank" rel="noopener" aria-label="在线游玩《朝闻道》Die for Truth">
+              Play Online <span class="case-arrow">→</span>
+            </a>
+            <p class="vr-hint">浏览器内直接游玩 · 无需下载</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ───────── 作品：AR 学习游戏 DreamWords ───────── -->
+      <div class="vr-block dw-block reveal">
+
+        <figure class="vr-media">
+          <video controls playsinline preload="metadata" poster="assets/dreamwords-poster.jpg">
+            <source src="assets/dreamwords.mp4" type="video/mp4">
+            你的浏览器不支持视频播放，换用 Chrome / Safari / Edge 打开即可。
+          </video>
+          <span class="vr-chip">3′00″ · AR 原型实录</span>
+        </figure>
+
+        <div class="vr-info">
+          <p class="vr-kicker">AR Game · 2025 · 儿童教育</p>
+          <h3 class="vr-title">Dreamwords</h3>
+          <p class="vr-desc">
+            给阅读障碍儿童做的 AR 学习大世界。孩子拿着平板扫描身边的实物，跳出对应的英文单词，再移动身体、换个角度把字母按顺序拼对；拼错不会直接判失败，有虚拟宠物一步步带着试。游戏模式和世界观是我写的，音效也由我负责。
+          </p>
+
+          <div class="vr-roles">
+            <div class="vr-role"><span class="ref-tag">玩法</span><p>设计三条探索路径——反转魔镜、回声山洞、玫瑰剧院，把拼读练习拆成扫描、发音、上台表演式的空间任务</p></div>
+            <div class="vr-role"><span class="ref-tag">世界观</span><p>搭出大世界的背景设定与区域叙事：森林卷轴遗失，洞穴和剧场慢慢沉睡，玩家靠互动一点点把空间找回来</p></div>
+            <div class="vr-role"><span class="ref-tag">声音</span><p>全权负责音频，用 Reaper 做 360° 定向音频，靠声音方位提示引导选择，降低低龄孩子的理解和操作门槛</p></div>
+          </div>
+
+          <div class="vr-points">
+            <span>AR 实物扫描</span>
+            <span>空间交互</span>
+            <span>360° 空间音频</span>
+            <span>Reaper</span>
+          </div>
+
+          <div class="vr-cta">
+            <p class="vr-hint">原型实录 · 平板实测操作</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Section 4 · 技能与经历（胶囊标签 + 经历时间线）
+       ============================================================ -->
+  <section class="section" id="skills">
+    <div class="wrap">
+
+      <div class="sec-head reveal">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title">技能与经历</h2>
+      </div>
+
+      <!-- ★ 标签：想加技能，复制一整行 <span class="tag">…</span> 改文字即可 -->
+      <div class="tags reveal">
+        <span class="tag">DaVinci Resolve</span>
+        <span class="tag">Premiere</span>
+        <span class="tag">剪映</span>
+        <span class="tag">PS</span>
+        <span class="tag">摄影与灯光</span>
+        <span class="tag">脚本策划</span>
+        <span class="tag">千川投流</span>
+        <span class="tag">AIGC</span>
+        <span class="tag">Maya</span>
+        <span class="tag">Unity</span>
+        <span class="tag">Twine</span>
+        <span class="tag">Figma</span>
+        <span class="tag">Reaper</span>
+        <span class="tag">Audition</span>
+        <span class="tag">Nuendo</span>
+        <span class="tag">360° 空间音频</span>
+      </div>
+
+      <!-- ★ 经历时间线：一行一段经历，照格式复制/删除即可 -->
+      <div class="exp reveal">
+        <p class="exp-label">Experience · 实习与项目</p>
+
+        <div class="exp-row">
+          <span class="exp-time">2024.03 – 2024.09</span>
+          <div>
+            <p class="exp-role">影视制作实习生（摄影 / 后期 / 编导助理）</p>
+            <p class="exp-org">河北沙璟文化传媒有限公司 · CCTV 农业专题片</p>
+            <p class="exp-note">跟组 3 部专题片，负责前期踩点调研、实地拍摄与素材归集粗筛；承担访谈同期录音采集、音频转写与术语校对；现场应对突发状况，用道具引导鸵鸟拍摄、阴雨天气转场补拍访谈与空镜；用 DaVinci 搭建标准化媒体池，按项目场景分类，本地硬盘加云盘三重备份。</p>
+          </div>
+        </div>
+
+        <div class="exp-row">
+          <span class="exp-time">2024.01 – 2024.02</span>
+          <div>
+            <p class="exp-role">内容营销部 实习生</p>
+            <p class="exp-org">惠买集团股份有限公司</p>
+            <p class="exp-note">撰写 4 条视频号主持人访谈广告脚本初稿，围绕产品卖点搭对话框架，经带教打磨后投入实拍；配合挑选道具、搭建欧式场景与三点布光；全程跟进现场拍摄，并剪辑年会企业文化花絮短片，按内部反馈多轮改稿交付。</p>
+          </div>
+        </div>
+
+        <div class="exp-row">
+          <span class="exp-time">2022.09 – 2023.06</span>
+          <div>
+            <p class="exp-role">院团委竞赛部部长</p>
+            <p class="exp-org">河北大学</p>
+            <p class="exp-note">组织 150 人规模赛前培训，5–7 人分组备赛，13 个项目完成提交；统筹路演场地、评委与设备，现场处置队伍缺席、设备故障等突发情况，项目获省级 3 项、校级 7 项奖项；主导招新面试与成员选拔。</p>
+          </div>
+        </div>
+
+        <div class="exp-row">
+          <span class="exp-time">2021.01 – 2022.02</span>
+          <div>
+            <p class="exp-role">策划专员（兼职）</p>
+            <p class="exp-org">北京中地种业集团有限公司</p>
+            <p class="exp-note">协助农业宣传短片前期筹备、现场取景与拍摄记录；跟进新媒体内容排期，负责上线前内容核对与宣传文案素材整理；收集、分类归档基地实拍与产品素材，配合调整短片简易版本。</p>
+          </div>
+        </div>
+
+        <!-- ★ 在校项目：简历里的项目经历，照格式复制/删除即可 -->
+        <p class="exp-label">Projects · 在校项目</p>
+
+        <div class="exp-row">
+          <span class="exp-time">2025</span>
+          <div>
+            <p class="exp-role">《Dreamwords》AR 游戏 · 玩法与 360° 声音设计</p>
+            <p class="exp-org">阅读障碍儿童教育项目 · 勇者拯救魔法森林</p>
+            <p class="exp-note">设计三条游戏路径与实物扫描识别玩法，扫描日常物品触发英文单词、完成字母辨识；设计桌面扫描生成虚拟舞台的交互，引导儿童对照文本选择表演顺序；全权负责音频，用 Reaper 制作 360° 定向音频，靠声音方位提示引导选择，降低低龄理解与操作门槛。</p>
+          </div>
+        </div>
+
+        <div class="exp-row">
+          <span class="exp-time">剧组支持</span>
+          <div>
+            <p class="exp-role">《流浪地球3》剧组 · 远程翻译与英文内容核查</p>
+            <p class="exp-org">剧本 / 美术 / 道具设定资料</p>
+            <p class="exp-note">远程负责剧本、美术与道具设定资料的翻译及英文校对，统一科幻项目术语，兼顾台词语感与设定严谨性，按时交付并配合剧组多轮修改调整。<b>名字已列入片尾字幕组。</b></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Section 5 · 联系方式
+       ============================================================ -->
+  <section class="section" id="contact">
+    <div class="wrap">
+
+      <div class="sec-head reveal">
+        <span class="sec-num">05</span>
+        <h2 class="sec-title">联系方式</h2>
+      </div>
+
+      <p class="contact-lead reveal">Let's work together</p>
+
+      <!-- ★ 邮箱：文字和 href="mailto:…" 两处都要改（改成同一个邮箱） -->
+      <div class="reveal">
+        <a class="contact-mail" id="mail" href="mailto:sunyuchen2025@126.com">sunyuchen2025@126.com</a>
+        <button class="copy-btn" id="copyBtn" type="button">复制邮箱</button>
+      </div>
+
+      <!-- ★ 想在邮箱下面加一行说明（比如「常驻杭州 · 可远程协作」），改这里 -->
+      <p class="contact-note reveal">
+        欢迎聊合作、约片、看完整作品集，或索取简历。
+      </p>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     页脚
+     ============================================================ -->
+<!-- ============================================================
+     作品详情层：点卡片时打开。三张卡对应三个 sheet（id 要和卡片的 data-case 一致）
+     ★ 想改哪个作品的详情，改对应 <div class="sheet" id="..."> 里面的内容
+     ★ 关闭方式：右上角 Close、点黑色背景、按 Esc
+     ============================================================ -->
+
+<!-- ───────── 详情 01：短片《INDEBTED》───────── -->
+<div class="sheet" id="case-film" aria-hidden="true" role="dialog" aria-label="短片 INDEBTED 详情">
+  <button class="sheet-back" type="button" data-close aria-label="返回作品列表">
+    <span class="back-arrow">←</span>返回作品列表
+  </button>
+
+  <div class="sheet-panel">
+    <div class="sheet-media">
+      <!-- 全片已上传 B 站（片名《答施》），这里嵌播放器，不再自托管大文件 -->
+      <iframe src="https://player.bilibili.com/player.html?bvid=BV16SosBLE56&autoplay=0"
+              scrolling="no" frameborder="0" allowfullscreen
+              title="短片《答施 / INDEBTED》B 站播放页"></iframe>
+    </div>
+
+    <div class="sheet-body">
+      <p class="sheet-kicker">01 · Short Film · 2026</p>
+      <h3 class="sheet-title">《INDEBTED》</h3>
+      <p class="sheet-credit">导演 / 剪辑 / 调色 · 孙语晨　·　DaVinci Resolve 全流程</p>
+
+      <!-- ★ 详情简介 -->
+      <p class="sheet-desc">
+        自编自导自剪、达芬奇完成全片调色的短片，完整版在 B 站播放。同期声音有失真，点开建议先调小音量。
+      </p>
+
+      <div class="sheet-points">
+        <span>19′19″ 全片</span>
+        <span>自编 · 自导 · 自剪</span>
+        <span>DaVinci 调色</span>
+      </div>
+
+      <!-- ★ 创作手记：从英文反思里压出来的三段 + 三条收获，想改直接改文字 -->
+      <div class="sheet-sub">
+        <p class="case-label">Reflection · 创作手记</p>
+
+        <div class="ref-list">
+          <div class="ref-row">
+            <span class="ref-tag">前期</span>
+            <p class="ref-line">写了三稿才定。第一稿太长，手里没资源拍成长片；第二稿讲阿尔茨海默症的祖母，被老师说难以转化成视听语言；第三稿才是《Indebted》——两个都拧巴的人，一个用极端的付出证明爱，一个用极端的自尊推开爱。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">拍摄</span>
+            <p class="ref-line">第一次当导演，用 Komodo 6K 手持拍，想要纪录片的呼吸感。最后那场争吵原本打算快切，试过之后发现会打断演员的节奏，改成了一条长镜——冒险，但情绪是连贯的。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">后期</span>
+            <p class="ref-line">剪掉所有对话里的正反打，只留文梅的反应镜头，让故事属于她。最大的坑是声音：同期没法定录，来帮忙的朋友那几天中耳炎，收进来的声音全都失真，最后靠特效一层层抢救回来。</p>
+          </div>
+        </div>
+
+        <p class="case-label" style="margin-top:clamp(22px,3vw,30px)">Lessons · 学到什么</p>
+
+        <ul class="logic-list">
+          <li><b>按手里的资源写剧本</b>：先算清能拍多少，再动笔，否则定稿会被拖到开拍前一秒。</li>
+          <li><b>收工前把当天素材看一遍</b>：声音占的比重比想象中大，录音出问题，后期很难救。</li>
+          <li><b>服装和背景一起定色</b>：人物穿什么要和场景的主色调一起想，不然最后一镜会跳出来。</li>
+        </ul>
+      </div>
+
+      <div class="sheet-foot">
+        <button class="sheet-back sheet-back--inline" type="button" data-close aria-label="返回作品列表">
+          <span class="back-arrow">←</span>返回作品列表
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 详情 02：千川投放素材 ───────── -->
+<div class="sheet" id="case-qianchuan" aria-hidden="true" role="dialog" aria-label="千川投放素材详情">
+  <button class="sheet-back" type="button" data-close aria-label="返回作品列表">
+    <span class="back-arrow">←</span>返回作品列表
+  </button>
+
+  <div class="sheet-panel">
+    <div class="sheet-media sheet-media--vertical">
+      <!-- ★ 竖屏片子：assets/work-qianchuan.mp4，点播放键就能看；poster 是封面 -->
+      <video controls playsinline muted loop autoplay preload="metadata"
+             poster="assets/work-qianchuan-cover.jpg">
+        <source src="assets/work-qianchuan.mp4" type="video/mp4">
+        你的浏览器不支持视频播放，换用 Chrome / Safari / Edge 打开即可。
+      </video>
+    </div>
+
+    <div class="sheet-body">
+      <p class="sheet-kicker">02 · 千川投放 · 2026</p>
+      <h3 class="sheet-title">耳机口播带货 · 30″ 竖屏素材</h3>
+      <p class="sheet-credit">脚本撰写 · AIGC 生成画面 · 剪辑与调色 · 孙语晨</p>
+
+      <p class="sheet-desc">
+        开头砸盒做物理打断，中段接手机录屏演示 AI 同传，结尾用计算器把 999 一路砍到 109——
+        这就是千川信息流带货的完整结构。
+      </p>
+
+      <div class="sheet-points">
+        <span>30 秒</span>
+        <span>1080 × 1920</span>
+        <span>脚本 · 我</span>
+        <span>AIGC 生成画面</span>
+        <span>信息流投放</span>
+      </div>
+
+      <!-- ===== 分镜脚本 ===== -->
+      <div class="sheet-sub">
+        <p class="case-label">Script · 分镜脚本</p>
+
+        <div class="board">
+
+          <div class="board-row">
+            <span class="board-time">00–04″</span>
+            <div>
+              <h4 class="board-title">暴力开局</h4>
+              <p class="board-line">“别再当冤大头了！你花一千多买个大牌降噪耳机，再花八百块买个翻译机，其实你只需要这一个百元小东西！”</p>
+              <p class="board-meta">画面：两三盒重重砸桌 → 千幻X-9 怼镜头｜音效：砰 + 卡点 BGM｜花字：别再当冤大头 / 千元配置，百元价格</p>
+            </div>
+          </div>
+
+          <div class="board-row">
+            <span class="board-time">04–10″</span>
+            <div>
+              <h4 class="board-title">蓝牙底座</h4>
+              <p class="board-line">“首先，它是一副顶配的蓝牙耳机！微入耳，戴一天耳朵不痛！蓝牙 6.0 陶瓷天线，12 米不断连；复合羊毛胎绒喇叭，18mm 动圈，低音轰头！配合充电仓，20 小时长续航！”</p>
+              <p class="board-meta">画面：特写｜暴力揉捏耳机、捏硅胶耳塞｜参数快闪：不痛耳 / 18mm 动圈 / 20 小时续航</p>
+            </div>
+          </div>
+
+          <div class="board-row">
+            <span class="board-time">10–18″</span>
+            <div>
+              <h4 class="board-title">AI 开挂</h4>
+              <p class="board-line">“如果只是这样，它也就卖个百八十。但狠的是，它内置了科大讯飞同源技术！46 国语言实时同传，老外开会，中文直接进耳朵！还能自动整理会议纪要，简直是职场外挂！”</p>
+              <p class="board-meta">画面：画中画｜手机录屏：中文进、英文出 + 自动会议纪要｜字幕：科大讯飞同源技术 / AI 同传 + 自动纪要</p>
+            </div>
+          </div>
+
+          <div class="board-row">
+            <span class="board-time">18–28″</span>
+            <div>
+              <h4 class="board-title">算账高潮</h4>
+              <p class="board-line">“来，咱们算笔账！耳机算你一百，翻译机算你八百，加起来九百多对吧？今天在我这，零售价 499，直播间直接干到 109 元！相当于翻译机白送，耳机也是白送！”</p>
+              <p class="board-meta">画面：狂按计算器 → 999 怼镜头 → 一把推开 → 亮出 109 的牌子｜音效：计算器滴滴声由慢到快</p>
+            </div>
+          </div>
+
+          <div class="board-row">
+            <span class="board-time">28–35″</span>
+            <div>
+              <h4 class="board-title">绝杀逼单</h4>
+              <p class="board-line">“带运费险！支持一年非人为换新！这价格你买回去，用不上翻译，当个顶配蓝牙耳机都回本了！左下角，拼手速！”</p>
+              <p class="board-meta">画面：近景·双手撑桌前倾、手指指向左下角｜音效：收银机叮｜CTA：带运费险，放心冲 / 点击左下角抢</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== 数据 + 拍摄逻辑 ===== -->
+      <div class="sheet-sub">
+        <div class="case-two">
+
+          <div>
+            <p class="case-label">Data · 视频分析</p>
+
+            <dl class="metrics">
+              <!-- ★ 三个数字：换成后台真实值；不想公开就写「未披露」 -->
+              <div class="metric">
+                <dt>点击率 CTR</dt>
+                <dd>—</dd>
+              </div>
+              <div class="metric">
+                <dt>完播率</dt>
+                <dd>—</dd>
+              </div>
+              <div class="metric">
+                <dt>转化成本</dt>
+                <dd>—</dd>
+              </div>
+            </dl>
+
+            <p class="case-note">
+              复盘可以写：哪一版开头跑得更稳、素材几天开始衰减、下一版准备怎么改。
+              没有真实数据就别写数字，说清思路本身也是加分项。
+            </p>
+          </div>
+
+          <div>
+            <p class="case-label">Logic · 为什么这么拍</p>
+
+            <ul class="logic-list">
+              <li><b>物理打断</b>：开头砸盒要真砸、要响，才能把正在划走的用户钉在这一秒。</li>
+              <li><b>计算器</b>：按出节奏感，最后亮 999 再切 109，价差一眼可读。</li>
+              <li><b>画面要“脏”</b>：不要棚拍广告感，像个供应链老板在仓库里开会，信任度更高。</li>
+              <li><b>语速与情绪</b>：快而清楚，亢奋但自信，像在揭一个行业内幕。</li>
+              <li><b>合规</b>：只说“科大讯飞同源技术”，价格用 499 对比 109，不虚构原价。</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+
+      <div class="sheet-foot">
+        <button class="sheet-back sheet-back--inline" type="button" data-close aria-label="返回作品列表">
+          <span class="back-arrow">←</span>返回作品列表
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── VR 项目：完整录屏播放层 ───────── -->
+<div class="sheet" id="vr-sheet" aria-hidden="true" role="dialog" aria-label="Under the Memory 全程录屏">
+  <button class="sheet-back" type="button" data-close aria-label="返回">
+    <span class="back-arrow">←</span>返回
+  </button>
+
+  <div class="sheet-panel">
+    <div class="sheet-media">
+      <!-- 全程实录已上传 B 站，这里嵌播放器，不再自托管大文件 -->
+      <iframe src="https://player.bilibili.com/player.html?bvid=BV1z91rzjEEC&autoplay=0"
+              scrolling="no" frameborder="0" allowfullscreen
+              title="VR《Under the Memory》B 站播放页"></iframe>
+    </div>
+
+    <div class="sheet-body">
+      <p class="sheet-kicker">VR GAME · 2026 · Bristol</p>
+      <h3 class="sheet-title">《Under the Memory》</h3>
+      <p class="sheet-credit">山洞场景 / 光照动画 / 玩家交互 / 全部声音 · 孙语晨　·　Unity + Maya + Reaper</p>
+
+      <p class="sheet-desc">
+        全程 12 分 54 秒的头显实录：从海面下潜、穿过废墟、进山洞、再浮出水面，一整条走完。下面是这个项目里我做的部分，以及踩过的坑。
+      </p>
+
+      <div class="sheet-points">
+        <span>12′54″ 全程</span>
+        <span>头显内实录</span>
+        <span>Unity</span>
+        <span>Maya 建模</span>
+        <span>Reaper 空间音频</span>
+      </div>
+
+      <!-- ★ 项目背景 / 我做的场景 / 声音 / 协作 / 收获，文字来自项目复盘文档 -->
+      <div class="sheet-sub">
+        <p class="case-label">Brief · 项目是什么</p>
+        <p class="ref-line">与 oceanX 合作，用高斯泼溅（Gaussian Splatting）做布里斯托水下环境的重建。第一人称视角，让玩家自己体验海平面上升之后的危害，再和现在还美好的样子做对比，唤起保护环境的意愿。</p>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Scene · 山洞场景</p>
+        <div class="ref-list">
+          <div class="ref-row">
+            <span class="ref-tag">色调</span>
+            <p class="ref-line">主场景是组里同学做的，整体昏黄偏绿。我的山洞承担的是相反的功能——给玩家希望、缓解情绪，而且它藏在很隐秘的位置。所以我把色调拉到梦幻空灵的蓝粉，甚至留一点幻想的成分，参考的是《驯龙高手》里那个场景的色调与光影。自然环境里不会有粉色，但柔和的对比色能多给一层梦幻感。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">光影</span>
+            <p class="ref-line">为了让情绪转折有依据，玩家进洞的过程是一次爬升：上浮、破开水面、进入新的水层——这本身也意味着恢复生态一定困难、一定痛苦。隧道两端我做了不同的光：入口偏绿，尽量贴近主场景；破水之后回到普通色温；转过弯道进入水面，才是更清透的蓝。布光用了三盏点光源。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">布局</span>
+            <p class="ref-line">破败的人造建筑和珊瑚结合。人造物给出末日的痕迹——这个洞穴是海平面上升、物种灭绝之后才出现的；珊瑚爬满墙壁，给洞穴生物留出生存空间。洞里放了大量游动的鱼群和浮游生物，触碰会躲避；浮游生物我用金色而不是常规色，做一个点睛，让环境更空灵。再略加雾气，模拟水下的质感。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">动画</span>
+            <p class="ref-line">洞穴生物用的是下载好的模型，再手动绑骨骼、做蒙皮——我的 Maya 还没到能从零做出栩栩如生模型的程度，下载能省下工作量。运动用手动关键帧，控制更准。一个坑：Maya 里的速度和导入 Unity 之后的速度对不上，鱼游动的速度和摆尾频率一错位，沉浸感立刻就破，只能来回改两边的参数去对。</p>
+          </div>
+        </div>
+
+        <!-- ★ 洞里截的四帧：换图就覆盖 assets/vr-still-*.jpg -->
+        <div class="stills">
+          <figure class="still">
+            <img src="assets/vr-still-tunnel.jpg" alt="隧道入口，绿光过渡到蓝">
+            <figcaption>隧道口 · 绿光过渡到蓝</figcaption>
+          </figure>
+          <figure class="still">
+            <img src="assets/vr-still-coral.jpg" alt="珊瑚爬满岩壁，鱼群与破败的人造物件">
+            <figcaption>珊瑚爬满岩壁 · 鱼群与人造残骸</figcaption>
+          </figure>
+          <figure class="still">
+            <img src="assets/vr-still-reef.jpg" alt="洞顶垂下的珊瑚与浮游生物光点">
+            <figcaption>洞顶垂下的珊瑚 · 浮游光点</figcaption>
+          </figure>
+          <figure class="still">
+            <img src="assets/vr-still-jelly.jpg" alt="水母与缆线残骸，玩家的手伸向前方">
+            <figcaption>水母与缆线残骸 · 手伸过去</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Sound · 声音（全片由我完成）</p>
+        <div class="ref-list">
+          <div class="ref-row">
+            <span class="ref-tag">声景</span>
+            <p class="ref-line">项目早期先把水下声音环境立起来：在 Reaper 里用 ReaEQ 处理不同声音，按类型调高频衰减的程度，让环境音、交互音效和其他声音在听感上和画面一致。没有用一条单一的水下环境音轨，而是把底噪、水流、气泡和其他细节分层，靠音量、EQ 和空间关系搭出完整的水下声景。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">语音</span>
+            <p class="ref-line">中后期加 NPC 语音和叙事声。水下处理会吃掉一部分语音清晰度，我试了几种 AI Voice，最后挑了在当前混音里辨识度更高的女声；为了做出通讯设备的感觉，把语音和背景噪声混在一起、用相近的 EQ，让两者听起来是同一个声源，而不是两条独立的轨。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">事件</span>
+            <p class="ref-line">桥梁坍塌这类大事件，一开始想找一条完整的音效，但声音对不上动画的推进。后来拆成四个阶段——前期结构运动、小碎片掉落、重物撞击、最终坍塌，按动画时间分别排布。这一步让我从「找一条合适的音效」变成「用分层和时间设计一个声音事件」。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">Unity</span>
+            <p class="ref-line">NPC、动物、机械这些有明确位置的声源勾上 3D Sound Settings；环境音按场景和玩家位置设触发条件——穿过隧道进洞之后才放洞穴环境音，水流声要等相关交互完成之后才出现。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">教训</span>
+            <p class="ref-line">为了水下听感做的高频衰减一旦过强，语音就听不清。后期重点于是不再是「更闷」，而是「闷，但还听得清」——游戏声音不一定需要物理上完全准确，更重要的是玩家能理解的感知效果。</p>
+          </div>
+
+          <div class="ref-row">
+            <span class="ref-tag">空间</span>
+            <p class="ref-line">早期我在 Reaper 里试过多通道路由，把更多声道接到 360 度声音上；进 Unity 之后才明白，VR 的空间定位不完全取决于声道数量，而取决于声源和玩家头部之间实时变化的空间关系。最后用 Unity audio 3D，位置和距离够用，但前后和更复杂的方向定位还是没达到预期。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Team · 分工与协作</p>
+        <p class="ref-line">两组并行：我和 Danna（同为 MA 同学）做建模、UI 和声音；Zheng、苏杭、Pravvna 做技术交互。问题出在协作：前期剧本改了太久，每个人都有自己的想法、都想塞进去，没人负责删，最后剧本和叙事的连贯性都不够高；中期沟通少，常常不确定彼此在做什么，有新想法也不在群里提，而是直接加进场景，项目管理比较乱。但到后期反而很团结——遇到数据丢失这类问题，能冷静下来一起想解决办法。</p>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Takeaway · 收获</p>
+        <p class="ref-line">最大的收获不是掌握了某个软件，而是理解了沉浸式体验要靠视觉、声音、动画和交互一起作用。场景让我知道环境本身可以承担叙事；动画让我看到技术参数和视觉自然度之间的关系；声音让我从处理单个音效，转到考虑声音的层次、空间关系，以及它和玩家行为的联系。</p>
+        <p class="ref-line" style="margin-top:14px">一开始我把自己当成完成特定视觉与声音资产的人，只盯单个模型、动画、音效达不达标。项目推进之后，我开始从玩家的整体体验去想媒介之间的关系：一个好看的场景仍然需要声音和交互去建立空间感，一条精细的音效如果不对玩家行为做响应，也很难真正进入 VR。</p>
+        <p class="ref-line" style="margin-top:14px">这让我对方向更确定了：继续做游戏交互与沉浸式媒体设计，而不只是某一种软件或单一资产，同时补上实时交互、程序化系统和空间音频。</p>
+      </div>
+
+      <div class="sheet-foot">
+        <button class="sheet-back sheet-back--inline" type="button" data-close aria-label="返回">
+          <span class="back-arrow">←</span>返回
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 详情 03：AI 影像《粒》───────── -->
+<div class="sheet" id="case-third" aria-hidden="true" role="dialog" aria-label="《粒》AI 影像作品详情">
+  <button class="sheet-back" type="button" data-close aria-label="返回作品列表">
+    <span class="back-arrow">←</span>返回作品列表
+  </button>
+
+  <div class="sheet-panel">
+    <div class="sheet-media">
+      <video controls playsinline preload="metadata" poster="assets/li-cover.jpg">
+        <source src="assets/li-kling-reveal.mp4" type="video/mp4">
+        你的浏览器不支持视频播放，换用 Chrome / Safari / Edge 打开即可。
+      </video>
+    </div>
+
+    <div class="sheet-media" style="margin-top:clamp(16px, 2.4vw, 24px)">
+      <video controls playsinline preload="metadata" poster="assets/li-environment.jpg">
+        <source src="assets/li-kling-landfill.mp4" type="video/mp4">
+        你的浏览器不支持视频播放，换用 Chrome / Safari / Edge 打开即可。
+      </video>
+    </div>
+
+    <div class="sheet-body">
+      <p class="sheet-kicker">03 · AI Short Film · 2026</p>
+      <h3 class="sheet-title">《粒》</h3>
+      <p class="sheet-credit">原创剧本 / 角色与视觉设定 / AI 镜头测试 · 孙语晨　·　ChatGPT · Midjourney · 可灵</p>
+
+      <p class="sheet-desc">
+        第一人称视角的 AI 短片：你是一台在垃圾处理站底层醒来的清理机器人，靠分解垃圾维持运转，胸口的粒子剩余量一点点往下掉。等它在一台废弃终端里查到自己的型号备注——「一次性工具，无需回收」——故事才真正开始。
+      </p>
+
+      <div class="sheet-points">
+        <span>故事文本</span>
+        <span>角色设定</span>
+        <span>概念图</span>
+        <span>可灵镜头测试</span>
+      </div>
+
+      <div class="stills">
+        <figure class="still">
+          <img src="assets/li-char-white.jpg" alt="K-07 标准清理单位：正面、侧面、背面与动作多视图设定">
+          <figcaption>K-07 标准单位 · 多视图设定</figcaption>
+        </figure>
+        <figure class="still">
+          <img src="assets/li-char-heavy.jpg" alt="K-07L 重型清理单位：重型机身与动作姿态备选设定">
+          <figcaption>K-07L 重型单位 · 备选设定</figcaption>
+        </figure>
+        <figure class="still">
+          <img src="assets/li-environment.jpg" alt="黄昏垃圾填埋场，废料堆与工程车辆在暖金逆光里">
+          <figcaption>场景 · 黄昏垃圾填埋场</figcaption>
+        </figure>
+        <figure class="still">
+          <img src="assets/li-sucker.jpg" alt="机器人吸盘手臂金属部件特写">
+          <figcaption>吸盘手臂 · 部件特写</figcaption>
+        </figure>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Brief · 想讲什么</p>
+        <p class="ref-line">故事写的是「被奖励机制推着走」的感觉。系统不停弹出「清理成功、效率优异、推荐继续」，金色的字和机器人自己的粒子是同一个颜色；它越努力消耗自己，反馈越好看。到最后它一层层分解掉的，先是蓝色的移动封锁、红色的强制驱离、橙色的系统合规，第四层才是它自己吞下去的那套「效率优异」。</p>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Design · 角色与视觉</p>
+        <div class="ref-list">
+          <div class="ref-row">
+            <span class="ref-tag">主角</span>
+            <p class="ref-line">K-07 标准清理单位：吸盘手、胸口粒子剩余量显示屏，米白机身带划痕和做旧痕迹；另外推了一版 K-07L 重型单位作为备选，机身更厚、更重。</p>
+          </div>
+          <div class="ref-row">
+            <span class="ref-tag">场景</span>
+            <p class="ref-line">垃圾处理站底层，黄昏的填埋场废料成堆；暖金逆光从远处压过来，阴影压成冷青，粒子分解是全片的核心视觉符号。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Process · 怎么做的</p>
+        <p class="ref-line">剧本、角色和场景设定都是我自己写的：先把完整故事文本定下来，确定走向和结尾的四层分解；再用提示词把机器人正侧背多视图、吸盘特写和场景概念图推出来；最后进可灵跑镜头测试——开场垃圾场大景、吸盘手部特写、机器人从破损金属板后现身。目前这批素材还是镜头测试阶段，后续再接完整剪辑和声音。</p>
+      </div>
+
+      <div class="sheet-sub">
+        <p class="case-label">Takeaway · 收获</p>
+        <ul class="logic-list">
+          <li><b>AI 出图出片快，想清楚再生成更快</b>：角色比例、做旧程度、光源方向这些不先锁死，每个镜头都会自己跑偏。</li>
+          <li><b>叙事节奏要在故事阶段排好</b>：AI 只负责把单镜头做出来，观众能不能跟着情绪走，还是靠前期的结构和取舍。</li>
+        </ul>
+      </div>
+
+      <div class="sheet-foot">
+        <button class="sheet-back sheet-back--inline" type="button" data-close aria-label="返回作品列表">
+          <span class="back-arrow">←</span>返回作品列表
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <!-- ★ 版权年份：一般不用改 -->
+    <span>© <span id="year">2026</span> 孙语晨 · Yuchen Sun</span>
+    <a class="to-top" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   少量 JS：只做几件小事，不影响你改文案和图片
+   1）滚动时给导航加一条细线
+   2）内容随滚动轻微淡入
+   3）点「复制邮箱」自动复制到剪贴板
+   4）点播放按钮打开视频弹窗（Esc / 点空白处关闭）
+   ============================================================ */
+
+/* 1 · 导航滚动状态 */
+(function () {
+  var nav = document.getElementById('nav');
+  var onScroll = function () {
+    nav.classList.toggle('is-scrolled', window.scrollY > 30);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+/* 2 · 淡入动画 */
+(function () {
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  items.forEach(function (el) { io.observe(el); });
+})();
+
+/* 3 · 复制邮箱 */
+(function () {
+  var btn = document.getElementById('copyBtn');
+  var mail = document.getElementById('mail');
+  if (!btn || !mail) return;
+  var email = (mail.textContent || '').trim();
+  var timer;
+
+  btn.addEventListener('click', function () {
+    var done = function () {
+      clearTimeout(timer);
+      btn.textContent = '已复制 ✓';
+      btn.classList.add('is-copied');
+      timer = setTimeout(function () {
+        btn.textContent = '复制邮箱';
+        btn.classList.remove('is-copied');
+      }, 1800);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = email;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* 复制失败也不影响阅读 */ }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+
+/* 4 · 视频弹窗：任一播放按钮都能打开，按它自己的 data-video 换片源
+   Esc / 点空白 / Close 关闭 */
+(function () {
+  var modal = document.getElementById('reelModal');
+  var closeBtn = document.getElementById('closeReel');
+  var video = document.getElementById('reelVideo');
+  if (!modal || !video) return;
+
+  /* 默认源改成由按钮决定，先把写死的 <source> 收掉 */
+  var sourceEl = video.querySelector('source');
+  if (sourceEl) sourceEl.remove();
+  var current = '';
+
+  function openModal(src, poster) {
+    if (src && src !== current) {
+      video.src = src;
+      if (poster) video.poster = poster;
+      current = src;
+      video.load();
+    }
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (video.play) { video.play().catch(function () {}); }
+  }
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    video.pause();
+  }
+
+  document.querySelectorAll('[data-video]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openModal(btn.getAttribute('data-video'), btn.getAttribute('data-poster'));
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+})();
+
+/* 5 · 作品详情：点卡片打开对应的 sheet，Esc / 点背景 / Close 关闭 */
+(function () {
+  function openSheet(el) {
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    el.scrollTop = 0;
+  }
+  function closeSheet(el) {
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    el.querySelectorAll('video').forEach(function (v) { v.pause(); });
+  }
+
+  document.querySelectorAll('.card[data-case]').forEach(function (card) {
+    var open = function () {
+      var sheet = document.getElementById(card.getAttribute('data-case'));
+      if (sheet) openSheet(sheet);
+    };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  });
+
+  document.querySelectorAll('[data-vr-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var sheet = document.getElementById('vr-sheet');
+      if (sheet) openSheet(sheet);
+    });
+  });
+
+  document.querySelectorAll('.sheet').forEach(function (sheet) {
+    sheet.querySelectorAll('[data-close]').forEach(function (btn) {
+      btn.addEventListener('click', function () { closeSheet(sheet); });
+    });
+    sheet.addEventListener('click', function (e) {
+      if (e.target === sheet) closeSheet(sheet);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet(sheet);
+    });
+  });
+})();
+
+/* 6 · 页脚年份自动更新 */
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
